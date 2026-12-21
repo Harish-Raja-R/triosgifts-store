@@ -1,0 +1,25 @@
+{
+  "name": "triosgifts-store",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "triosgifts-store",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+    },
+  ],
+  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "triosgifts-photos" }],
+  "ratelimits": [
+    {
+      "name": "LIMIT",
+      "namespace_id": "1081",
+      "simple": { "limit": 30, "period": 60 },
+    },
+  ],
+}
