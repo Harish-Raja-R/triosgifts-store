@@ -4,6 +4,7 @@
   "workers_dev": true,
   "routes": [
     { "pattern": "triosgifts.com", "custom_domain": true },
+    { "pattern": "triosgifts.com/*", "zone_name": "triosgifts.com" },
     { "pattern": "www.triosgifts.com", "custom_domain": true }
   ],
   "compatibility_date": "2026-06-01",
