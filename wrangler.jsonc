@@ -1,6 +1,11 @@
 {
   "name": "triosgifts-store",
   "main": "worker.mjs",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "triosgifts.com", "custom_domain": true },
+    { "pattern": "www.triosgifts.com", "custom_domain": true }
+  ],
   "compatibility_date": "2026-06-01",
   "assets": {
     "directory": "./public",
