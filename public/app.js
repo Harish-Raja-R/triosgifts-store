@@ -56,7 +56,7 @@ function slide(i) {
     action +
     " <i data-lucide=arrow-right></i></button>";
   copy.innerHTML +=
-    '<a class="heroChat" href="https://wa.me/919363310101?text=Hi%20Trios%20Gifts%2C%20please%20help%20me%20choose%20gifts." target="_blank"><i data-lucide="message-circle"></i> Chat on WhatsApp</a>';
+    '<a class="heroChat" href="https://wa.me/919344011409?text=Hi%20Trios%20Gifts%2C%20please%20help%20me%20choose%20gifts." target="_blank"><i data-lucide="message-circle"></i> Chat on WhatsApp</a>';
   const group = document.createElement("div");
   group.className = "heroActions";
   group.append(copy.querySelector(".heroChat"), copy.querySelector(".cta"));
@@ -142,7 +142,7 @@ function render() {
       .slice(0, limit)
       .map(
         (p) =>
-          `<article><button onclick="detail(${p.id})">${pic(p)}<h3>${esc(p.name)}</h3></button><button class=like aria-label="Save gift" onclick="like(${p.id})"><i data-lucide=heart fill="${likes.includes(p.id) ? "currentColor" : "none"}"></i></button><div class=actions><a target=_blank href="https://wa.me/919363310101?text=${encodeURIComponent(enquiry(p))}"><i data-lucide=message-circle></i> Ask for price</a><button title="Instagram enquiry" aria-label="Instagram enquiry" onclick="insta(${p.id})">Instagram</button><button aria-label="Add to cart" onclick="add(${p.id})">Add to cart</button></div></article>`,
+          `<article><button onclick="detail(${p.id})">${pic(p)}<h3>${esc(p.name)}</h3></button><button class=like aria-label="Save gift" onclick="like(${p.id})"><i data-lucide=heart fill="${likes.includes(p.id) ? "currentColor" : "none"}"></i></button><div class=actions><a target=_blank href="https://wa.me/919344011409?text=${encodeURIComponent(enquiry(p))}"><i data-lucide=message-circle></i> Ask for price</a><button title="Instagram enquiry" aria-label="Instagram enquiry" onclick="insta(${p.id})">Instagram</button><button aria-label="Add to cart" onclick="add(${p.id})">Add to cart</button></div></article>`,
       )
       .join("") ||
     wa("Hi Trios Gifts, please share your " + heading.textContent + " range.");

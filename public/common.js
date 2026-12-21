@@ -19,6 +19,6 @@ const esc = (v) =>
   money = (n) => "₹" + n.toLocaleString("en-IN"),
   icons = () => lucide.createIcons(),
   wa = (t) =>
-    '<a class="cta whatsapp" target=_blank href="https://wa.me/919363310101?text=' +
+    '<a class="cta whatsapp" target=_blank href="https://wa.me/919344011409?text=' +
     encodeURIComponent(t) +
     '">Continue on WhatsApp ↗</a>';
