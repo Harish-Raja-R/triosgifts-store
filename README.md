@@ -1,6 +1,6 @@
 # Trios Gifts
 
-Cloudflare Workers serves public/ and the API in worker.mjs. D1 holds products and enquiry records. R2 holds new photo uploads. The SQL migration contains only the initial catalogue. The static photos are in public/. The site accepts quote requests, not payments. Instagram uses a copied message and WhatsApp uses a prefilled chat. The assistant uses keyword matching.
+Cloudflare Workers serves public/ and the API in worker.mjs. D1 holds products and enquiry records. D1 also stores new admin uploads in the photos table. Monitor the free database storage limit. The SQL migration contains only the initial catalogue. The static photos are in public/. The site accepts quote requests, not payments. Instagram uses a copied message and WhatsApp uses a prefilled chat. The assistant uses keyword matching.
 
 ## Local development
 
@@ -13,11 +13,10 @@ Run node --env-file=.env check.cjs with Chrome installed against a disposable lo
 
 ## First Cloudflare deployment
 
-Sign in with npx wrangler login. Use the client's account and the Workers Free plan. Confirm R2 is enabled and check its billing terms. Create D1 database triosgifts-store and R2 bucket triosgifts-photos once. Replace the zero database_id in wrangler.jsonc with the actual D1 ID. Do not commit secrets.
+Sign in with npx wrangler login. The configured D1 database belongs to Trios Gifts. Use the Workers Free plan. Keep ADMIN_TOKEN in a private .env file containing only that secret on the first deploy. Subsequent code deployments preserve existing secrets.
 
     npx wrangler d1 migrations apply DB --remote
     npx wrangler deploy --dry-run
-    npx wrangler deploy
-    npx wrangler secret put ADMIN_TOKEN
+    npx wrangler deploy --secrets-file .env
 
 Admin access fails closed until the secret exists. Verify the workers.dev site and /admin.html before routing production domains. Use triosgifts.com as primary and configure HTTPS redirects from the other domains preserving paths and query strings. Keep mail DNS records. Configure backups and review product claims, privacy and shipping terms before launch. Use Cloudflare Workers Builds with the private GitHub repository for continuous deployment once resources and credentials are set up.

@@ -118,10 +118,10 @@ async function admin(env, b) {
       }
       const [header, data] = src.split(",");
       const key = "/media/" + crypto.randomUUID();
-      const bytes = Uint8Array.fromBase64(data);
-      await env.PHOTOS.put(key.slice(7), bytes, {
-        httpMetadata: { contentType: header.slice(5, -7) },
-      });
+      await db
+        .prepare("INSERT INTO photos VALUES(?,?,?)")
+        .bind(key.slice(7), header.slice(5, -7), data)
+        .run();
       keep.push(key);
     }
     const fields = [
@@ -150,7 +150,10 @@ async function admin(env, b) {
   const removed = old
     .filter((x) => media.test(x) && !keep.includes(x))
     .map((x) => x.slice(7));
-  if (removed.length) await env.PHOTOS.delete(removed);
+  if (removed.length)
+    await db.batch(
+      removed.map((k) => db.prepare("DELETE FROM photos WHERE key=?").bind(k)),
+    );
   return json(true);
 }
 export default {
@@ -161,11 +164,15 @@ export default {
       if (path === "/")
         return env.ASSETS.fetch(new Request(new URL("/index.html", url), req));
       if (req.method === "GET" && media.test(path)) {
-        const obj = await env.PHOTOS.get(path.slice(7));
+        const obj = await env.DB.prepare(
+          "SELECT mime,data FROM photos WHERE key=?",
+        )
+          .bind(path.slice(7))
+          .first();
         if (!obj) return fail(404);
-        return new Response(obj.body, {
+        return new Response(Uint8Array.fromBase64(obj.data), {
           headers: {
-            "Content-Type": obj.httpMetadata.contentType,
+            "Content-Type": obj.mime,
             "Cache-Control": "public,max-age=86400",
             "X-Content-Type-Options": "nosniff",
           },

@@ -11,10 +11,9 @@
     {
       "binding": "DB",
       "database_name": "triosgifts-store",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "f98a3f11-240b-4eef-9f08-3e3331700296",
     },
   ],
-  "r2_buckets": [{ "binding": "PHOTOS", "bucket_name": "triosgifts-photos" }],
   "ratelimits": [
     {
       "name": "LIMIT",
