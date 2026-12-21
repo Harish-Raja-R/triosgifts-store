@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Trios Gifts Admin</title
+  ><link rel="stylesheet" href="style.css" />
+  <body style="max-width: 880px; margin: 30px auto; padding: 16px">
+    <a href="/">← Trios Gifts</a>
+    <h2>Store admin</h2>
+    <div id="dashboard">
+      <form
+        onsubmit="
+          event.preventDefault();
+          token = this.elements[0].value;
+          load();
+        "
+      >
+        <input required type="password" placeholder="Admin token" /><button
+          class="cta"
+        >
+          Sign in
+        </button>
+      </form>
+    </div>
+    <dialog id="editor"></dialog>
+    <script src="common.js"></script>
+    <script>
+      let token, products;
+      async function api(body) {
+        let r = await fetch("/api/admin", {
+          method: body ? "POST" : "GET",
+          headers: {
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(body),
+        });
+        if (!r.ok) throw Error("Check your access token or product fields.");
+        return r.json();
+      }
+      async function update(data) {
+        try {
+          await api(data);
+          editor.close();
+          load();
+        } catch (e) {
+          alert(e.message);
+        }
+      }
+      async function load() {
+        try {
+          let orders = await api();
+          products = (await (await fetch("/api")).json()).products;
+          dashboard.innerHTML =
+            '<button class=cta onclick="location.reload()">Sign out</button> <button class=cta onclick="load()">Refresh</button><h2>Enquiries</h2>' +
+            (orders
+              .map((o) => {
+                let d = JSON.parse(o.details);
+                return `<details><summary>${esc(d.name)} · ${esc(o.payment)} · ${esc(o.status)}</summary><p>${esc(o.id)} · ${esc(d.date)}<br><a href="https://wa.me/91${encodeURIComponent(d.phone)}" target="_blank">Reply on WhatsApp ↗</a><br>${esc(d.phone)} · ${esc(d.address)}<br>${esc(d.notes)}<br>${d.lines.map(esc).join("<br>")}</p><select onchange="update({id:'${o.id}',status:this.value})">${["Received", "Confirmed", "Dispatched", "Completed", "Cancelled"].map((s) => "<option " + (o.status === s ? "selected" : "") + ">" + s + "</option>").join("")}</select></details>`;
+              })
+              .join("") || "No enquiries yet") +
+            '<h2>Products</h2><button class=cta onclick="edit()">New product</button><input placeholder="Find a product by name or TG number" oninput="document.querySelectorAll(&quot;.inventory&quot;).forEach(x=>x.hidden=!x.textContent.toLowerCase().includes(this.value.toLowerCase()))">' +
+            products
+              .map(
+                (p, i) =>
+                  `<div class="row inventory"><img src="${esc(p.image)}"><span>${esc(p.name)}<br>TG${p.id} · ${cats[p.category]}</span><button onclick="edit(${i})">Edit</button><button onclick="if(confirm('Remove product?'))update({id:${p.id},remove:true})">Remove</button></div>`,
+              )
+              .join("");
+        } catch (e) {
+          alert(e.message);
+        }
+      }
+      function edit(i) {
+        let p = products[i] || {};
+        let files = p.image ? [p.image, ...p.photos] : [];
+        editor.innerHTML = `<button onclick="editor.close()">Close ×</button><h3>${p.id ? "Edit" : "New"} product</h3><form id=product>Name<input required name=name value="${esc(p.name)}">Category<select name=category>${cats.map((c, j) => "<option value=" + j + " " + (j === p.category ? "selected" : "") + ">" + c + "</option>").join("")}</select><input type=hidden name=price value=0>Minimum<input required name=minimum type=number min=1 value="${p.minimum || 1}">Description<textarea required rows=4 name=description>${esc(p.description)}</textarea>Photos · Up to 4 JPEG, PNG or WebP files<input type=file multiple accept="image/jpeg,image/webp,image/png" id=photo><div id=gallery></div><p id=notice role=status></p><button id=publish class=cta>Save product</button></form>`;
+        editor.showModal();
+        function preview() {
+          gallery.innerHTML = files
+            .map(
+              (src, j) =>
+                `<div class=row><img src="${esc(src)}">${j ? '<button type=button data-cover="' + j + '">Make cover</button>' : "Cover photo"}<button type=button data-remove="${j}">Remove</button></div>`,
+            )
+            .join("");
+          publish.disabled = !files.length;
+        }
+        preview();
+        gallery.onclick = (e) => {
+          let { cover, remove } = e.target.dataset;
+          if (cover != null) files.unshift(files.splice(+cover, 1)[0]);
+          if (remove != null) files.splice(+remove, 1);
+          preview();
+        };
+        photo.onchange = async () => {
+          publish.disabled = photo.disabled = true;
+          notice.textContent = "Preparing photos…";
+          try {
+            for (const f of photo.files) {
+              if (files.length >= 4)
+                throw Error(
+                  "Only four photos fit. Remove one before adding another.",
+                );
+              if (
+                !["image/png", "image/webp", "image/jpeg"].includes(f.type) ||
+                f.size > 20000000
+              )
+                throw Error("Select a JPG, PNG or WebP up to 20 MB.");
+              const bitmap = await createImageBitmap(f);
+              const canvas = document.createElement("canvas"),
+                scale = Math.min(
+                  1,
+                  1400 / Math.max(bitmap.width, bitmap.height),
+                );
+              canvas.width = Math.round(bitmap.width * scale);
+              canvas.height = Math.round(bitmap.height * scale);
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#fffaf4";
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+              bitmap.close();
+              const src = canvas.toDataURL("image/webp", 0.86);
+              if (src.length > 2000000)
+                throw Error("Please use a smaller image.");
+              files.push(src);
+            }
+            notice.textContent = "Ready to save";
+          } catch (err) {
+            notice.textContent = err.message;
+          } finally {
+            photo.disabled = false;
+            photo.value = "";
+            preview();
+          }
+        };
+        product.onsubmit = async (e) => {
+          e.preventDefault();
+          if (!files.length || photo.disabled) return;
+          let d = Object.fromEntries(new FormData(e.target));
+          publish.disabled = true;
+          await update({
+            ...d,
+            id: p.id,
+            category: +d.category,
+            price: 0,
+            minimum: +d.minimum,
+            image: files[0],
+            photos: files.slice(1),
+          });
+          publish.disabled = false;
+        };
+      }
+    </script>
+  </body>
+</html>
