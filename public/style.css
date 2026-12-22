@@ -1183,3 +1183,20 @@ aside sup {
     scroll-padding-bottom: 80px;
   }
 }
+.dock .facebook {
+  background: #fffdf9;
+  color: var(--wine);
+  border: 1px solid #88616a;
+}
+.dock .facebook:hover {
+  background: var(--wine);
+  color: white;
+}
+@media (max-width: 700px) {
+  .dock > * {
+    flex-direction: column;
+    font-size: 12px;
+    padding: 5px 0;
+    min-width: 0;
+  }
+}
